@@ -1,0 +1,24 @@
+import { PrismaClient } from '@prisma/client'
+
+// Prisma 7 requires adapter configuration
+// For SQLite, we use a direct connection
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined
+}
+
+function createPrismaClient() {
+  return new PrismaClient({
+    datasourceUrl: process.env.DATABASE_URL || 'file:./dev.db',
+    log: process.env.NODE_ENV === 'development' 
+      ? ['error', 'warn'] 
+      : ['error'],
+  })
+}
+
+export const prisma = globalForPrisma.prisma ?? createPrismaClient()
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma
+}
+
+export default prisma
